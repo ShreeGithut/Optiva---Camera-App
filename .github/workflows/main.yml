@@ -1,0 +1,86 @@
+
+name: OPTIVA - Build and Test
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  flutter-check:
+    name: Flutter Analysis and Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout OPTIVA
+        uses: actions/checkout@v4
+
+      - name: Install Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Analyze code
+        run: flutter analyze
+
+      - name: Run tests
+        run: flutter test
+
+  android-build:
+    name: Build OPTIVA Android
+    needs: flutter-check
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout OPTIVA
+        uses: actions/checkout@v4
+
+      - name: Install Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Build APK
+        run: flutter build apk --release
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: OPTIVA-Android
+          path: build/app/outputs/flutter-apk/app-release.apk
+
+  ios-build:
+    name: Build OPTIVA iOS
+    needs: flutter-check
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout OPTIVA
+        uses: actions/checkout@v4
+
+      - name: Install Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Build iOS
+        run: flutter build ios --release --no-codesign
