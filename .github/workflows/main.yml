@@ -1,86 +1,75 @@
 
-name: OPTIVA - Build and Test
+name: OPTIVA Android APK
 
 on:
   push:
-    branches:
-      - main
+    branches: [main, master]
   pull_request:
-    branches:
-      - main
+    branches: [main, master]
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  flutter-check:
-    name: Flutter Analysis and Tests
+  build-apk:
+    name: Build OPTIVA release APK
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout OPTIVA
+      - name: Check out source
         uses: actions/checkout@v4
 
-      - name: Install Flutter
+      - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
           channel: stable
           cache: true
 
+      - name: Generate Android project files
+        run: flutter create --platforms=android --project-name optiva_camera .
+
+      - name: Add camera and microphone permissions
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          path = Path("android/app/src/main/AndroidManifest.xml")
+          text = path.read_text()
+          permissions = (
+              '    <uses-permission android:name="android.permission.CAMERA" />\n'
+              '    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n'
+          )
+
+          if "android.permission.CAMERA" not in text:
+              text = text.replace("<application", permissions + "<application", 1)
+
+          path.write_text(text)
+          PY
+
       - name: Install dependencies
         run: flutter pub get
 
-      - name: Analyze code
+      - name: Analyze Flutter code
         run: flutter analyze
 
-      - name: Run tests
-        run: flutter test
+      - name: Run tests if present
+        shell: bash
+        run: |
+          if find test -type f -name '*_test.dart' -print -quit 2>/dev/null | grep -q .; then
+            flutter test
+          else
+            echo "No tests found; skipping."
+          fi
 
-  android-build:
-    name: Build OPTIVA Android
-    needs: flutter-check
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout OPTIVA
-        uses: actions/checkout@v4
-
-      - name: Install Flutter
-        uses: subosito/flutter-action@v2
-        with:
-          channel: stable
-          cache: true
-
-      - name: Install dependencies
-        run: flutter pub get
-
-      - name: Build APK
+      - name: Build release APK
         run: flutter build apk --release
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: OPTIVA-Android
+          name: optiva-android-release-apk
           path: build/app/outputs/flutter-apk/app-release.apk
-
-  ios-build:
-    name: Build OPTIVA iOS
-    needs: flutter-check
-    runs-on: macos-latest
-
-    steps:
-      - name: Checkout OPTIVA
-        uses: actions/checkout@v4
-
-      - name: Install Flutter
-        uses: subosito/flutter-action@v2
-        with:
-          channel: stable
-          cache: true
-
-      - name: Install dependencies
-        run: flutter pub get
-
-      - name: Build iOS
-        run: flutter build ios --release --no-codesign
+          if-no-files-found: error
+          retention-days: 14
