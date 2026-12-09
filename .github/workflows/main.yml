@@ -19,11 +19,11 @@ jobs:
         run: npm install
       - name: Add Android platform
         run: npx cap add android
-      - name: Permissions and OPTIVA icon
+      - name: Permissions, orientation and OPTIVA icon
         run: |
           M=android/app/src/main/AndroidManifest.xml
-          sed -i 's#<application#<uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />\n    <application#' $M
-          sed -i 's#<activity#<activity android:screenOrientation="portrait"#' $M
+          sed -i 's#<application#<uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />\n    <application#' $M
+          sed -i '0,/<activity/s#<activity#<activity android:screenOrientation="portrait"#' $M
           R=android/app/src/main/res
           rm -rf $R/mipmap-anydpi-v26
           for d in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
@@ -32,6 +32,7 @@ jobs:
               convert assets/logo.png -resize ${s}x${s} $R/mipmap-$n/$f.png
             done
           done
+          grep -n "uses-permission\|screenOrientation" $M
       - name: Sync web files
         run: npx cap sync android
       - name: Build debug APK
