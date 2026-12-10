@@ -8,6 +8,19 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Locate project folder
+        run: |
+          P=$(find . -name package.json -not -path "*/node_modules/*" | head -1)
+          if [ -z "$P" ]; then
+            echo "::error::package.json was not found in the repository. Upload the contents of the optiva folder (package.json, capacitor.config.json, www, assets)."
+            echo "Files in repo:"; find . -not -path "./.git/*" | head -60
+            exit 1
+          fi
+          D=$(dirname "$P")
+          echo "Project folder: $D"
+          echo "APP_DIR=$D" >> "$GITHUB_ENV"
+          test -d "$D/www" || { echo "::error::www folder is missing next to package.json"; exit 1; }
+          test -f "$D/capacitor.config.json" || { echo "::error::capacitor.config.json is missing next to package.json"; exit 1; }
       - uses: actions/setup-node@v4
         with:
           node-version: 20
@@ -16,29 +29,34 @@ jobs:
           distribution: temurin
           java-version: 17
       - name: Install dependencies
+        working-directory: ${{ env.APP_DIR }}
         run: npm install
       - name: Add Android platform
+        working-directory: ${{ env.APP_DIR }}
         run: npx cap add android
       - name: Permissions, orientation and OPTIVA icon
+        working-directory: ${{ env.APP_DIR }}
         run: |
           M=android/app/src/main/AndroidManifest.xml
           sed -i 's#<application#<uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />\n    <application#' $M
           sed -i '0,/<activity/s#<activity#<activity android:screenOrientation="portrait"#' $M
           R=android/app/src/main/res
           rm -rf $R/mipmap-anydpi-v26
+          LOGO=www/assets/logo.png
           for d in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
             n=${d%%:*}; s=${d##*:}
             for f in ic_launcher ic_launcher_round ic_launcher_foreground; do
-              convert assets/logo.png -resize ${s}x${s} $R/mipmap-$n/$f.png
+              convert $LOGO -resize ${s}x${s} $R/mipmap-$n/$f.png
             done
           done
           grep -n "uses-permission\|screenOrientation" $M
       - name: Sync web files
+        working-directory: ${{ env.APP_DIR }}
         run: npx cap sync android
       - name: Build debug APK
-        working-directory: android
+        working-directory: ${{ env.APP_DIR }}/android
         run: chmod +x gradlew && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
         with:
           name: OPTIVA-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: ${{ env.APP_DIR }}/android/app/build/outputs/apk/debug/app-debug.apk
