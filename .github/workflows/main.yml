@@ -43,10 +43,14 @@ jobs:
           R=android/app/src/main/res
           rm -rf $R/mipmap-anydpi-v26
           LOGO=www/assets/logo.png
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq imagemagick
+          IM=$(command -v convert || command -v magick)
+          echo "Using $IM"
           for d in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do
             n=${d%%:*}; s=${d##*:}
             for f in ic_launcher ic_launcher_round ic_launcher_foreground; do
-              convert $LOGO -resize ${s}x${s} $R/mipmap-$n/$f.png
+              $IM $LOGO -resize ${s}x${s} $R/mipmap-$n/$f.png
             done
           done
           grep -n "uses-permission\|screenOrientation" $M
