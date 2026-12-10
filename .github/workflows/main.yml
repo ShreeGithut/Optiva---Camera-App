@@ -20,6 +20,7 @@ jobs:
           echo "Project folder: $D"
           echo "APP_DIR=$D" >> "$GITHUB_ENV"
           test -d "$D/www" || { echo "::error::www folder is missing next to package.json"; exit 1; }
+          test -f "$D/native/OptivaGalleryPlugin.java" || { echo "::error::native/OptivaGalleryPlugin.java is missing. Upload the native folder from the zip."; exit 1; }
           test -f "$D/capacitor.config.json" || { echo "::error::capacitor.config.json is missing next to package.json"; exit 1; }
       - uses: actions/setup-node@v4
         with:
@@ -34,12 +35,11 @@ jobs:
       - name: Add Android platform
         working-directory: ${{ env.APP_DIR }}
         run: npx cap add android
-      - name: Permissions, orientation and OPTIVA icon
+      - name: Permissions and OPTIVA icon
         working-directory: ${{ env.APP_DIR }}
         run: |
           M=android/app/src/main/AndroidManifest.xml
-          sed -i 's#<application#<uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />\n    <application#' $M
-          sed -i '0,/<activity/s#<activity#<activity android:screenOrientation="portrait"#' $M
+          sed -i 's#<application#<uses-permission android:name="android.permission.CAMERA" />\n    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />\n    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />\n    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />\n    <uses-feature android:name="android.hardware.camera" android:required="false" />\n    <application#' $M
           R=android/app/src/main/res
           rm -rf $R/mipmap-anydpi-v26
           LOGO=www/assets/logo.png
@@ -54,6 +54,13 @@ jobs:
             done
           done
           grep -n "uses-permission\|screenOrientation" $M
+      - name: Add native gallery plugin
+        working-directory: ${{ env.APP_DIR }}
+        run: |
+          D=android/app/src/main/java/com/optiva/camera
+          mkdir -p $D
+          cp native/OptivaGalleryPlugin.java native/MainActivity.java $D/
+          ls -la $D
       - name: Sync web files
         working-directory: ${{ env.APP_DIR }}
         run: npx cap sync android
