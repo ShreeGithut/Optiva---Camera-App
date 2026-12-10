@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" class="cam">
+<head>
+<meta charset="utf-8">
+<title>OPTIVA</title>
+<meta name="claude:search" content="OPTIVA is a premium camera app for photos and video with live preview, lens and zoom controls, pro readouts, filters, a customizable date, time and logo stamp burned into media, a persistent gallery, a photo editor and settings. Dark silver flagship camera look.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#000000">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></symbol>
+<symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></symbol>
+<symbol id="i-ratio" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/></symbol>
+<symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></symbol>
+<symbol id="i-burst" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5zM3 13l9 5 9-5"/></symbol>
+<symbol id="i-filter" viewBox="0 0 24 24"><circle cx="9" cy="10" r="5"/><circle cx="15" cy="10" r="5"/><circle cx="12" cy="15" r="5"/></symbol>
+<symbol id="i-stamp" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+<symbol id="i-pro" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></symbol>
+<symbol id="i-video" viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3z"/></symbol>
+<symbol id="i-flip" viewBox="0 0 24 24"><path d="M4 8a8 8 0 0 1 14-2l2 2M20 4v4h-4M20 16a8 8 0 0 1-14 2l-2-2M4 20v-4h4"/></symbol>
+<symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+<symbol id="i-gallery" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 16-5-5-9 9"/></symbol>
+<symbol id="i-edit" viewBox="0 0 24 24"><path d="M6 2v14h14M2 6h14v14"/></symbol>
+<symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M19.1 4.9 17 7M7 17l-2.1 2.1"/></symbol>
+<symbol id="i-share" viewBox="0 0 24 24"><path d="M12 3v12M8 7l4-4 4 4M5 12v8h14v-8"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.8 6 6.2.8-4.5 4.4 1.2 6.8-5.7-3.2-5.7 3.2 1.2-6.8L3 9.8 9.2 9z"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+<symbol id="i-left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+<symbol id="i-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+<symbol id="i-pencil" viewBox="0 0 24 24"><path d="m4 20 4-1 11-11-3-3L5 16z"/></symbol>
+<symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></symbol>
+<symbol id="i-redo" viewBox="0 0 24 24"><path d="m15 14 5-5-5-5M20 9H10a6 6 0 0 0 0 12h3"/></symbol>
+</defs></svg>
+
+<div id="splash"><img src="assets/logo.png" alt="OPTIVA logo"><h1>OPTIVA</h1><p>CAPTURE BEYOND ORDINARY</p></div>
+
+<main>
+<section class="tab on" id="t0" aria-label="Camera">
+  <div class="tools" id="tools"></div>
+  <div class="stage" id="stage"><div class="view" id="view">
+    <canvas id="pv"></canvas><canvas id="ov"></canvas><div id="grid"></div><div id="ring"></div>
+    <div id="msg"></div><div id="cd"></div><div id="flash"></div>
+    <div id="rec"><i></i><span id="rect">00:00</span><span id="free"></span></div>
+    <canvas id="hist" width="96" height="36"></canvas>
+    <div id="meter"><b></b></div>
+  </div></div>
+  <div id="zp" class="pills"></div>
+  <div class="panel" id="panel"><div class="phead"><b id="ptitle"></b><button class="chip on" id="pdone">Done</button></div><div id="pbody"></div></div>
+  <div class="controls" id="controls">
+    <div class="modes" id="modes"></div>
+    <div class="shutrow"><button class="thumb" id="thumb" aria-label="Open gallery"></button><button id="shut" aria-label="Shutter"><b></b></button><button class="ibtn" id="flip" aria-label="Switch camera"><svg><use href="#i-flip"/></svg></button></div>
+  </div>
+</section>
+
+<section class="tab" id="t1" aria-label="Gallery">
+  <div class="head"><h2>Gallery</h2><div class="hr"><input type="search" id="gq" placeholder="Search"><button class="chip" id="gs">Newest</button></div></div>
+  <div class="bar" id="ga"></div>
+  <div id="gal"></div>
+</section>
+
+<section class="tab" id="t2" aria-label="Edit">
+  <div class="head"><h2>Edit</h2><div class="hr"><button class="ibtn sm" id="eu" aria-label="Undo"><svg><use href="#i-undo"/></svg></button><button class="ibtn sm" id="er" aria-label="Redo"><svg><use href="#i-redo"/></svg></button><button class="chip" id="e0">Reset</button></div></div>
+  <div class="stage" id="estage"><div class="view" id="eview"><canvas id="ec"></canvas></div></div>
+  <div id="edock"></div>
+</section>
+
+<section class="tab" id="t3" aria-label="Settings"><div class="scroll" id="set"></div></section>
+</main>
+
+<nav id="nav">
+  <button class="on" data-t="0"><svg><use href="#i-camera"/></svg><span>Camera</span></button>
+  <button data-t="1"><svg><use href="#i-gallery"/></svg><span>Gallery</span></button>
+  <button data-t="2"><svg><use href="#i-edit"/></svg><span>Edit</span></button>
+  <button data-t="3"><svg><use href="#i-gear"/></svg><span>Settings</span></button>
+</nav>
+
+<div id="vw"><div id="vm"></div><div id="vi"></div><div id="vbar"></div><button class="ibtn vc" id="vprev" aria-label="Previous"><svg><use href="#i-left"/></svg></button><button class="ibtn vc r" id="vnext" aria-label="Next"><svg><use href="#i-right"/></svg></button></div>
+<div id="dlg"><div class="card" id="dcard"></div></div>
+<div id="toast" role="status"></div>
+
+<script src="js/config.js"></script>
+<script src="js/core.js"></script>
+<script src="js/camera.js"></script>
+<script src="js/library.js"></script>
+</body>
+</html>
